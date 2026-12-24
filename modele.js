@@ -141,8 +141,10 @@
   };
   /* octets <-> base64 pour adresse web */
   const b64 = u => { let b = ''; for (let i = 0; i < u.length; i += 8192) b += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }, un64 = x => { const b = atob(x.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  /* dans le QR, les octets passent en « base 41 » : ces caractères-là prennent 5,5 bits au lieu de 8, le QR est un quart plus petit. Z final : certains lecteurs mangent la ponctuation */
+  const A41 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$*+-.', e41 = u => { let o = ''; for (let i = 0; i < u.length; i += 2) { const p = i + 1 < u.length, n = p ? u[i] * 256 + u[i + 1] : u[i]; o += A41[n % 41] + A41[(n / 41 | 0) % 41] + (p ? A41[n / 1681 | 0] : ''); } return o + 'Z'; }, d41 = x => { x = x.slice(0, -1); const u = []; for (let i = 0; i < x.length; i += 3) { const v = [...x.slice(i, i + 3)].map(c => A41.indexOf(c)); if (v.includes(-1)) throw new Error('lien'); const n = v[0] + (v[1] || 0) * 41 + (v[2] || 0) * 1681; if (v.length === 3) u.push(n >> 8 & 255, n & 255); else u.push(n & 255); } return new Uint8Array(u); };
   L.coder = async a => { const u = new TextEncoder().encode(JSON.stringify(a)); if (typeof CompressionStream !== 'undefined') try { const z = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); return 'z' + b64(z); } catch (e) { /* vieux navigateur : lien non compressé */ } return 'j' + b64(u); };
-  L.decoder = async x => { const u = un64(x.slice(1)), v = x[0] === 'z' ? inflate(u) : x[0] === 'j' ? u : null; if (!v) throw new Error('lien'); return JSON.parse(new TextDecoder().decode(v)); };
+  L.decoder = async x => { const q = x[0] === 'q', u = q ? d41(x.slice(1)) : un64(x.slice(1)), v = x[0] === 'z' || q ? inflate(u) : x[0] === 'j' ? u : null; if (!v) throw new Error('lien'); return JSON.parse(new TextDecoder().decode(v)); };
   /* décompression maison (RFC 1951) : marche aussi sur les vieux téléphones ; limite 400 Ko */
   function inflate(src) {
     let p = 0, bit = 0, nb = 0; const out = [], MAX = 4e5, get = n => { while (nb < n) { if (p >= src.length) throw new Error('fin'); bit |= src[p++] << nb; nb += 8; } const v = bit & ((1 << n) - 1); bit >>>= n; nb -= n; return v; };
@@ -151,11 +153,12 @@
     let fin; do { fin = get(1); const ty = get(2); if (ty === 0) { bit = 0; nb = 0; const n = src[p] | src[p + 1] << 8; p += 4; for (let i = 0; i < n; i++) out.push(src[p++]); } else { let hl, hd; if (ty === 1) { const l = []; for (let i = 0; i < 288; i++) l.push(i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8); hl = arbre(l); hd = arbre(Array(30).fill(5)); } else if (ty === 2) { const a = get(5) + 257, b = get(5) + 1, c = get(4) + 4, O = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15], l = Array(19).fill(0); for (let i = 0; i < c; i++) l[O[i]] = get(3); const h = arbre(l), r = []; while (r.length < a + b) { const s = lire(h); if (s < 16) r.push(s); else { const v = s === 16 ? r[r.length - 1] : 0; let n = s === 16 ? 3 + get(2) : s === 17 ? 3 + get(3) : 11 + get(7); while (n--) r.push(v); } } hl = arbre(r.slice(0, a)); hd = arbre(r.slice(a)); } else throw new Error('type'); for (;;) { const s = lire(hl); if (s < 256) out.push(s); else if (s === 256) break; else { const n = LB[s - 257] + get(LX[s - 257]), d = lire(hd), k = DB[d] + get(DX[d]); if (k > out.length) throw new Error('distance'); for (let i = 0; i < n; i++) out.push(out[out.length - k]); } if (out.length > MAX) throw new Error('trop long'); } } if (out.length > MAX) throw new Error('trop long'); } while (!fin); return new Uint8Array(out);
   }
   L.inflate = inflate;
-  /* lien complet + lien du QR (allégé si besoin). QR de niveau L : 1 273 caractères = 117 carrés de côté, 1 952 = 145 */
-  L.QR_CONFORT = 1270; L.QR_MAX = 1950;
+  /* lien complet (à envoyer) et lien du QR, allégé si besoin pour rester facile à scanner. Taille = côté du QR en carrés */
+  L.cote = url => { const i = url.indexOf('#q'), n = i < 0 ? url.length * 8 : (i + 2) * 8 + (url.length - i - 2) * 5.5, cap = [152, 272, 440, 640, 864, 1088, 1248, 1552, 1856, 2192, 2592, 2960, 3424, 3688, 4184, 4712, 5176, 5768, 6360, 6888, 7456, 8048, 8752, 9392, 10208, 10960, 11744, 12248, 13048, 13880, 14744, 15640, 16568, 17528, 18448, 19472, 20528, 21616, 22496, 23648], v = cap.findIndex(c => c >= n + 40); return v < 0 ? 999 : v * 4 + 21; };
+  L.COTE_MAX = 149;
   L.liens = async (s, base, marque) => {
-    const url = async sans => base + '#' + await L.coder(L.compact(s, sans, marque)), plein = await url([]); let qr = plein; const sans = [];
-    for (const k of ['lieuxTxt', 'eqTxt', 'lieux']) { if (qr.length <= L.QR_MAX) break; if (k === 'lieux') sans.splice(sans.indexOf('lieuxTxt'), 1); sans.push(k); qr = await url(sans); }
-    return { plein, qr: qr.length <= L.QR_MAX ? qr : '', sans, taille: qr.length };
+    const faire = async sans => { const z = await L.coder(L.compact(s, sans, marque)); return { web: base + '#' + z, qr: z[0] === 'z' ? base + '#q' + e41(un64(z.slice(1))) : base + '#' + z }; }, plein = await faire([]); let q = plein.qr; const sans = [];
+    for (const k of ['lieuxTxt', 'eqTxt', 'lieux']) { if (L.cote(q) <= L.COTE_MAX) break; if (k === 'lieux') sans.splice(sans.indexOf('lieuxTxt'), 1); sans.push(k); q = (await faire(sans)).qr; }
+    const c = L.cote(q); return { plein: plein.web, qr: c <= L.COTE_MAX ? q : '', sans, cote: c };
   };
 })();

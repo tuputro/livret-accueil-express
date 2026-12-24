@@ -5,6 +5,9 @@
   const A4 = [595.28, 841.89], A5 = [419.53, 595.28], W = 595;
   const T = (k, lg) => t(DD.T[k], lg);
 
+  /* QR d'une adresse : début en octets, contenu en alphanumérique (voir base 41 dans modele.js) */
+  const qrWeb = (doc, url, x, y, size) => { const i = url.indexOf('#q'); if (i < 0) return doc.qr(url, x, y, size, { bg: null, ec: 'L', color: '#101c1a' }); const q = window.qrcode(0, 'L'); q.addData(url.slice(0, i + 2)); q.addData(url.slice(i + 2), 'Alphanumeric'); q.make(); const n = q.getModuleCount(), c = size / n; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) { let e = k; while (e + 1 < n && q.isDark(r, e + 1)) e++; doc.rect(x + k * c, y + r * c, (e - k + 1) * c + .12, c + .12, { fill: '#101c1a' }); k = e; } return doc; };
+
   /* ---------- habillage propre à chaque style ---------- */
   const carte = (doc, st, p, x, y, w, h, fort) => {
     const f = fort ? mix(p.c, '#ffffff', .86) : p.papier;
@@ -165,7 +168,7 @@
   function quatrieme(f, url) {
     const u = f.u, d = f.doc, lg = f.lg, s = f.s; if (!d.p.bare) f.combler(); d.addPage({ bare: true }); const P = d.p, k = P.w / W, fond = mix(f.p.ciel, '#ffffff', D.lum(f.p.ciel) < .2 ? .82 : .35), ink = D.lisible(f.p.a, fond, 5); d.rect(0, 0, P.w, P.h, { fill: fond }); const a = f.st, w = P.w - 110 * k, x = 55 * k; let y = (url ? 74 : 190) * k; const r = D.ajuste(d, a.pol, T('merci', lg), w, 44 * k, 20 * k, 2); r.lignes.forEach((l, i) => D.titre(d, a.pol, l, P.w / 2, y + r.z * .8 + i * r.z * 1.08, r.z, { color: ink, align: 'center' })); y += r.lignes.length * r.z * 1.08 + 20 * k;
     const z = 11.4 * u, ls = f.lignes(t(DD.AUREVOIR, lg), z, false, w * .86); ls.forEach((l, i) => d.str(l, P.w / 2, y + i * z * 1.5 + z, { size: z, align: 'center', color: ink })); y += ls.length * z * 1.5 + 20 * k; if (s.hotes) { const q = D.ajuste(d, a.pol, s.hotes, w, 22 * k, 10 * k, 1); D.titre(d, a.pol, q.lignes[0], P.w / 2, y + q.z * .8, q.z, { color: D.lisible(f.p.c, fond, 3.2), align: 'center' }); y += q.z + 26 * k; }
-    if (url) { const Q = 176 * k, p = 14 * k, cw = Q + p * 2; d.rect(P.w / 2 - cw / 2, y, cw, cw, { fill: '#ffffff', radius: 8 }); d.qr(url, P.w / 2 - Q / 2, y + p, Q, { bg: null, ec: 'L', color: '#101c1a' }); d.link(P.w / 2 - cw / 2, y, cw, cw, url); y += cw + 20 * k; const l2 = f.lignes(T('scanAide', lg), 9.8 * u, false, w * .8); d.str(T('scan', lg), P.w / 2, y + 6 * u, { size: 11.6 * u, bold: true, align: 'center', color: ink }); y += 14 * u; l2.forEach((l, i) => d.str(l, P.w / 2, y + 9 * u + i * 13.6 * u, { size: 9.8 * u, align: 'center', color: ink })); }
+    if (url) { const Q = 224 * k, p = 14 * k, cw = Q + p * 2; d.rect(P.w / 2 - cw / 2, y, cw, cw, { fill: '#ffffff', radius: 8 }); qrWeb(d, url, P.w / 2 - Q / 2, y + p, Q); d.link(P.w / 2 - cw / 2, y, cw, cw, url); y += cw + 20 * k; const l2 = f.lignes(T('scanAide', lg), 9.8 * u, false, w * .8); d.str(T('scan', lg), P.w / 2, y + 6 * u, { size: 11.6 * u, bold: true, align: 'center', color: ink }); y += 14 * u; l2.forEach((l, i) => d.str(l, P.w / 2, y + 9 * u + i * 13.6 * u, { size: 9.8 * u, align: 'center', color: ink })); }
     else if (s.tel) { d.str(s.tel, P.w / 2, y + 16 * k, { size: 18 * k, bold: true, align: 'center', color: ink }); } frise(d, a, f.p, 200, 0); a.bandeau(d, f.p, false, true);
   }
 
@@ -185,8 +188,8 @@
 
   /* ---------- affiche : le QR de la version web ---------- */
   L.affiche = (s0, o = {}) => {
-    const s = L.norm(s0), f = new Flux(s, Object.assign({ titre: 'Affiche : ' + L.nom(s) }, o)), lgs = s.lang; f.toc = []; couverture(f, null); const d = f.doc, p = f.p, w = 400, x = (d.p.w - w) / 2, Q = 214, zl = 10.6, bl = lgs.map(l => [T('scan', l), f.lignes(T('scanAide', l), 9, false, w - 60)]), hl = bl.reduce((a, b) => a + 17 + b[1].length * 12, 0), h = Q + 46 + hl + 14, y = Math.min(d.p.h - h - 48, 330);
-    d.rect(x - 7, y - 7, w + 14, h + 14, { fill: p.a, radius: f.st.id === 'mer' || f.st.id === 'campagne' ? 22 : 4 }); d.rect(x, y, w, h, { fill: '#ffffff', radius: f.st.id === 'mer' || f.st.id === 'campagne' ? 16 : 2 }); if (o.url) { d.qr(o.url, d.p.w / 2 - Q / 2, y + 24, Q, { bg: null, ec: 'L', color: '#101c1a' }); d.link(d.p.w / 2 - Q / 2, y + 24, Q, Q, o.url); } else { d.rect(d.p.w / 2 - Q / 2, y + 24, Q, Q, { stroke: p.a, lw: 1.4 }); d.block(o.sansQr || 'Activez la version web pour obtenir le QR', d.p.w / 2 - Q / 2 + 20, y + 110, Q - 40, { size: 11, align: 'center' }); }
+    const s = L.norm(s0), f = new Flux(s, Object.assign({ titre: 'Affiche : ' + L.nom(s) }, o)), lgs = s.lang; f.toc = []; couverture(f, null); const d = f.doc, p = f.p, w = 400, x = (d.p.w - w) / 2, Q = 270, zl = 10.6, bl = lgs.map(l => [T('scan', l), f.lignes(T('scanAide', l), 9, false, w - 60)]), hl = bl.reduce((a, b) => a + 17 + b[1].length * 12, 0), h = Q + 46 + hl + 14, y = Math.min(d.p.h - h - 42, 318);
+    d.rect(x - 7, y - 7, w + 14, h + 14, { fill: p.a, radius: f.st.id === 'mer' || f.st.id === 'campagne' ? 22 : 4 }); d.rect(x, y, w, h, { fill: '#ffffff', radius: f.st.id === 'mer' || f.st.id === 'campagne' ? 16 : 2 }); if (o.url) { qrWeb(d, o.url, d.p.w / 2 - Q / 2, y + 24, Q); d.link(d.p.w / 2 - Q / 2, y + 24, Q, Q, o.url); } else { d.rect(d.p.w / 2 - Q / 2, y + 24, Q, Q, { stroke: p.a, lw: 1.4 }); d.block(o.sansQr || 'Activez la version web pour obtenir le QR', d.p.w / 2 - Q / 2 + 20, y + 110, Q - 40, { size: 11, align: 'center' }); }
     let Y = y + 24 + Q + 24; bl.forEach(([a, b]) => { d.str(a, d.p.w / 2, Y, { size: zl + 1, bold: true, align: 'center', color: p.a }); b.forEach((l, i) => d.str(l, d.p.w / 2, Y + 13 + i * 12, { size: 9, align: 'center' })); Y += 17 + b.length * 12 + 0; }); return d;
   };
 
