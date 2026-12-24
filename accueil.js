@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   const { $, $$, h, calm } = window.K, zone = $('[data-journee]'), livre = $('[data-livre]'), feuilles = $$('.feuille', livre), rond = $('.rond', livre), pas = $$('[data-pas]', zone), scene = $('.s-maison'), cadre = $('.cadre', zone);
-  /* entourage rouge : zone à regarder, en % du livre ouvert */
-  const RONDS = [null, [54, 40.5, 43, 11.5], [2, 11, 20.5, 28], [2, 10.5, 28, 13.5], [52.5, 9, 45, 23], [2, 22, 45, 28]];
+  /* entourage rouge : zones calculées par build.mjs sur les vraies pages, en % du livre ouvert */
+  const RONDS = pas.map(e => e.dataset.rond ? e.dataset.rond.split(' ') : null);
   /* les pages suivantes du livre ne se chargent qu'au premier défilement */
   const suite = () => $$('img[data-src]', livre).forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); }); addEventListener('scroll', suite, { once: true, passive: true });
   let etat = -1, rt;
