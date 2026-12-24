@@ -365,7 +365,7 @@
 
   /* ---------- typographie française et accès ---------- */
   const fine = s => s.replace(/ ([:;!?»€])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (°C|h\b)/g, '$1\u00a0$2');
-  const passe = o => { if (Array.isArray(o)) { if (o.length === 5 && typeof o[0] === 'string') { o[0] = fine(o[0]); return; } o.forEach(passe); } else if (o && typeof o === 'object') Object.values(o).forEach(passe); };
+  const passe = o => { if (Array.isArray(o)) { if (o.length === 5 && typeof o[0] === 'string') { o[0] = fine(o[0]); return; } o.forEach(passe); } else if (o && typeof o === 'object') Object.keys(o).forEach(k => { if ((k === 'label' || k === 'desc') && typeof o[k] === 'string') o[k] = fine(o[k]); else passe(o[k]); }); };
   ['T', 'MOTS', 'CLES', 'PARK', 'EQ', 'REGLES', 'TRI', 'TRI_AIDE', 'ENF_T', 'ANIMAUX', 'PISC', 'SECU', 'URG', 'URG_DIRE', 'AUTOUR', 'DEPART', 'RENDRE', 'AUREVOIR', 'INV', 'MENAGE', 'MSG'].forEach(k => passe(DATA[k]));
   DATA.t = (o, lg) => { const n = LG.indexOf(lg); return !o ? '' : o[n < 0 ? 0 : n] || o[0]; };
   /* « à » accordé au nom du logement : au Chalet…, à la Villa…, aux Embruns, à l’Atelier… */
