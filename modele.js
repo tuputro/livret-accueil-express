@@ -35,8 +35,8 @@
     ['id', 'hotes', 'tel', 'tel2', 'tel2nom', 'repere', 'motTxt', 'reglesTxt', 'animTxt', 'triTxt'].forEach(k => s[k] = str(z[k])); s.nom = str(z.nom, 120);
     s.type = choix(z.type, L.TYPES, ''); s.cadre = choix(z.cadre, D.AUTOUR, ''); s.cap = Math.max(1, Math.min(30, Math.round(+z.cap) || 4)); s.mot = z.mot === 'perso' ? 'perso' : choix(z.mot, D.MOTS, 'maison');
     const A = obj(z.adr); s.adr = { rue: str(A.rue, 160), cp: str(A.cp, 10), ville: str(A.ville, 80) };
-    s.style = STY.includes(z.style) ? z.style : ''; s.pal = Math.max(0, Math.min(3, +z.pal | 0)); const hx = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; s.coulA = hx(z.coulA); s.coulC = hx(z.coulC);
-    const P = obj(z.photo); s.photo = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(P.src || '') && +P.w > 0 && +P.h > 0 ? { src: P.src, w: +P.w, h: +P.h } : null;
+    s.style = STY.includes(z.style) ? z.style : L.CADRE_STYLE[s.cadre] || 'mer'; s.pal = Math.max(0, Math.min(3, +z.pal | 0)); const hx = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; s.coulA = hx(z.coulA); s.coulC = hx(z.coulC);
+    const P = obj(z.photo); s.photo = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(P.src || '') && +P.w > 0 && +P.h > 0 ? { src: P.src, w: +P.w, h: +P.h, f: Math.max(0, Math.min(100, P.f === undefined ? 50 : +P.f || 0)) } : null;
     const a = obj(z.arr); s.arr = { de: heure(a.de, b.arr.de), a: heure(a.a, ''), mode: choix(a.mode, D.CLES, ''), code: str(a.code, 40), codeImm: str(a.codeImm, 40), txt: str(a.txt), park: choix(a.park, D.PARK, ''), parkTxt: str(a.parkTxt) };
     const ids = (v, src, d) => Array.isArray(v) ? src.filter(o => v.includes(o.id)).map(o => o.id) : d, con = L.conseils(s), dd = obj(z.dep);
     s.dep = { avant: heure(dd.avant, b.dep.avant), taches: ids(dd.taches, D.DEPART, con.taches), rendre: choix(dd.rendre, D.RENDRE, ''), txt: str(dd.txt) };
