@@ -52,4 +52,4 @@ ${js.map(f => `<script src="${f}"></script>`).join('\n')}
 /* bandeau de titre des pages intérieures */
 export const tetePage = (h1, intro, deco = '', fil = '') => `<div class="page-tete"><div class="dans">${fil ? `<p class="fil-page">${fil}</p>` : ''}<h1 data-split>${h1}</h1><p class="intro">${intro}</p>${deco}</div></div>`;
 export const faqLd = q => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: q.map(([a, b]) => ({ '@type': 'Question', name: a.replace(/<[^>]+>/g, ''), acceptedAnswer: { '@type': 'Answer', text: b.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() } })) });
-export const faqHtml = q => `<div class="faq">${q.map(([a, b]) => `<details><summary>${a}</summary><div>${/^<(p|ul|ol)/.test(b) ? b : `<p>${b}</p>`}</div></details>`).join('')}</div>`;
+export const faqHtml = q => `<div class="faq">${q.map(([a, b]) => `<details><summary>${a}</summary><div>${(/^<(p|ul|ol)/.test(b) ? b : `<p>${b}</p>`).replace(/<a href="([^"]+)">([^<]+)<\/a>/g, '<a href="$1" aria-label="$2">$2</a>')}</div></details>`).join('')}</div>`;

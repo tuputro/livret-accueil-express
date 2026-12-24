@@ -4,6 +4,8 @@
   const { $, $$, h, calm } = window.K, zone = $('[data-journee]'), livre = $('[data-livre]'), feuilles = $$('.feuille', livre), rond = $('.rond', livre), pas = $$('[data-pas]', zone), scene = $('.s-maison'), cadre = $('.cadre', zone);
   /* entourage rouge : zone à regarder, en % du livre ouvert */
   const RONDS = [null, [54, 40.5, 43, 11.5], [2, 11, 20.5, 28], [2, 10.5, 28, 13.5], [52.5, 9, 45, 23], [2, 22, 45, 28]];
+  /* les pages suivantes du livre ne se chargent qu'au premier défilement */
+  const suite = () => $$('img[data-src]', livre).forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); }); addEventListener('scroll', suite, { once: true, passive: true });
   let etat = -1, rt;
   const page = n => { if (n === etat) return; etat = n; livre.classList.toggle('ouvert', n > 0); feuilles.forEach((f, i) => f.classList.toggle('tourne', i < n)); rond.classList.remove('on'); clearTimeout(rt); const r = RONDS[n]; if (r) rt = setTimeout(() => { ['--rx', '--ry', '--rw', '--rh'].forEach((k, i) => rond.style.setProperty(k, r[i] + '%')); rond.classList.add('on'); }, calm ? 0 : 950); };
   if (calm) page(1);

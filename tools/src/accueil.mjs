@@ -1,9 +1,9 @@
 import { faqHtml, faqLd } from './gabarit.mjs';
 export default c => {
-  const { STYLES, DATA, ico, pages: P, scene } = c, img = (n, alt, x = '') => `<img src="assets/p/${n}.svg" width="595" height="842" alt="${alt}"${x}>`;
+  const { STYLES, DATA, ico, pages: P, scene } = c, img = (n, alt, x = '', tard) => `<img ${tard ? 'data-' : ''}src="assets/p/${n}.svg" width="595" height="842" alt="${alt}"${x}>`;
   /* le livre de l'accueil : vraies pages de l'exemple, six feuilles recto verso */
   const feuilles = [[1, P.Bienvenue], [P.Arriver, P['Le wifi']], [P['Le wifi'] + 1, P['La vie sur place']], [P['Le tri des déchets'], P['Sécurité']], [P['En cas d’urgence'], P.Partir], [P.Inventaire, c.nbPages]];
-  const livre = `<div class="livre-zone"><div class="livre" data-livre>${feuilles.map(([a, b], i) => `<div class="feuille" style="--i:${i}"><div class="face recto">${i ? img(a, '', ' loading="lazy"') : img(a, 'Couverture d’un livret : La Maison des Embruns, un phare au bord de la mer')}</div><div class="face verso">${img(b, '', ' loading="lazy"')}</div></div>`).join('')}<svg class="rond" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M52 4C22 2 3 14 4 31c1 17 24 26 50 25 26-1 44-12 43-28C96 13 76 3 44 6"/></svg></div></div>`;
+  const livre = `<div class="livre-zone"><div class="livre" data-livre>${feuilles.map(([a, b], i) => `<div class="feuille" style="--i:${i}"><div class="face recto">${i ? img(a, '', '', i > 1) : img(a, 'Couverture d’un livret : La Maison des Embruns, un phare au bord de la mer')}</div><div class="face verso">${img(b, '', '', i > 0)}</div></div>`).join('')}<svg class="rond" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M52 4C22 2 3 14 4 31c1 17 24 26 50 25 26-1 44-12 43-28C96 13 76 3 44 6"/></svg></div></div>`;
   const moments = [
     ['16 h 10', 'On est devant la porte. Elles sont où, les clés ?', P.Arriver, 'La boîte est sous le banc, à gauche de la porte bleue. Le code est écrit juste en dessous, en gros.'],
     ['17 h 30', 'C’est quoi, le mot de passe du wifi ?', P['Le wifi'], 'Ils visent le carré avec l’appareil photo du téléphone. Il se connecte tout seul, personne ne recopie rien.'],
@@ -19,11 +19,11 @@ export default c => {
     ['Et si le résultat ne me plaît pas ?', 'Vous le voyez en entier avant de payer. Après l’achat, vous avez encore 30 jours pour être remboursé, sans justification.']];
   const objets = [
     ['a4', 'assets/p/2.svg', 595, 842, 'Le livret A4', 'À glisser dans un classeur ou à poser sur la table. Couverture, sommaire, et une dizaine de pages selon vos réponses.'],
-    ['a5', 'assets/d/cahier.svg', 842, 595, 'Le livret A5 à plier', 'Deux pages par face, déjà dans le bon ordre. Vous imprimez recto verso, vous pliez, deux agrafes.'],
-    ['affiche', 'assets/d/affiche.svg', 595, 842, 'L’affiche à scanner', 'À accrocher dans l’entrée. Elle ouvre la version web sur le téléphone, sans application.'],
-    ['wifi', 'assets/d/wifi.svg', 595, 842, 'Deux cartes wifi', 'Une pour le salon, une pour la chambre. Coupez la feuille en deux.'],
-    ['etiq', 'assets/d/etiquettes.svg', 595, 842, 'Les étiquettes', 'Une par appareil, à coller près du four ou de la machine à laver. En deux langues.'],
-    ['menage', 'assets/d/menage.svg', 595, 842, 'Deux check-lists', 'Une pour le départ des voyageurs, une pour la personne qui fait le ménage.']];
+    ['a5', 'assets/d/cahier.webp', 842, 595, 'Le livret A5 à plier', 'Deux pages par face, déjà dans le bon ordre. Vous imprimez recto verso, vous pliez, deux agrafes.'],
+    ['affiche', 'assets/d/affiche.webp', 595, 842, 'L’affiche à scanner', 'À accrocher dans l’entrée. Elle ouvre la version web sur le téléphone, sans application.'],
+    ['wifi', 'assets/d/wifi.webp', 595, 842, 'Deux cartes wifi', 'Une pour le salon, une pour la chambre. Coupez la feuille en deux.'],
+    ['etiq', 'assets/d/etiquettes.webp', 595, 842, 'Les étiquettes', 'Une par appareil, à coller près du four ou de la machine à laver. En deux langues.'],
+    ['menage', 'assets/d/menage.webp', 595, 842, 'Deux check-lists', 'Une pour le départ des voyageurs, une pour la personne qui fait le ménage.']];
   const corps = `
 <section class="journee" data-journee aria-labelledby="h1">
 <div class="stage"><div class="cadre">${scene}</div>${livre}</div>
@@ -34,7 +34,7 @@ export default c => {
 </div></section>
 
 <section class="bande styles" id="styles" aria-labelledby="t-styles"><div class="dans"><div class="styles-t"><div><h2 id="t-styles">Choisissez l’air de la maison</h2><p class="intro">Six styles illustrés, chacun avec quatre jeux de couleurs. Vous pouvez y mettre la photo de votre logement et votre propre couleur.</p></div><form class="nom-form" data-nom><label for="nom-l">Essayez avec le nom de votre logement</label><input id="nom-l" type="text" maxlength="40" autocomplete="off" placeholder="Le Nid des Hirondelles"><p class="nom-aide" aria-live="polite">Les six couvertures changent pendant que vous écrivez.</p></form></div></div>
-<div class="galerie" tabindex="0" role="group" aria-label="Six couvertures, une par style">${STYLES.map((s, i) => `<figure class="g-${s.id}" data-style="${s.id}" data-reveal="${['up', 'scale', 'left', 'blur', 'right', 'scale'][i]}" data-delay="${i * 60}"><div class="couv"><img src="assets/couv/${s.id}.svg" width="595" height="842" loading="lazy" alt="Couverture de style ${s.nom}"></div><figcaption><b>${s.nom}</b> ${s.phrase}</figcaption></figure>`).join('')}</div>
+<div class="galerie" tabindex="0" role="group" aria-label="Six couvertures, une par style">${STYLES.map((s, i) => `<figure class="g-${s.id}" data-style="${s.id}" data-reveal="${['up', 'scale', 'left', 'blur', 'right', 'scale'][i]}" data-delay="${i * 60}"><div class="couv"><img src="assets/couv/${s.id}.webp" width="595" height="842" loading="lazy" alt="Couverture de style ${s.nom}"></div><figcaption><b>${s.nom}</b> ${s.phrase}</figcaption></figure>`).join('')}</div>
 <div class="dans styles-b"><a class="k-btn" href="creer.html" data-garder>Créer mon livret</a></div></section>
 
 <section class="bande dossier" aria-labelledby="t-dossier"><div class="dans"><h2 id="t-dossier" data-reveal="left">Une série de réponses, sept documents</h2><p class="intro">Vous ne tapez les informations qu’une fois. Elles se rangent toutes seules au bon endroit.</p>
