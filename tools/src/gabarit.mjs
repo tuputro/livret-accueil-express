@@ -11,16 +11,15 @@ const pied = () => `<footer class="pied"><div class="dans"><div class="pied-g">
 <div><h2>Informations</h2><ul><li><a href="mentions-legales.html">Mentions légales</a></li><li><a href="cgv.html">Conditions de vente</a></li><li><a href="confidentialite.html">Confidentialité</a></li><li><a href="renoncer.html">Renoncer au contrat ici</a></li></ul></div></div>
 <div class="pied-bas"><p>Service privé d’aide à la rédaction, sans lien avec l’administration ni avec les plateformes de réservation. Vous relisez votre livret et vous en restez responsable.</p></div></div></footer>`;
 export function gabarit(p, c) {
-  const css = ['assets/fonts/fonts.css', 'kit/kit.css', 'site.css', ...(p.css || [])], js = ['config.js', ...(p.avant || []), 'kit/kit.js', ...(p.js || [])], og = c.base + '/og.png';
+  const css = ['assets/fonts/fonts.css', 'kit/kit.css', 'site.css', ...(p.css || [])], js = ['config.js', ...(p.avant || []), 'kit/kit.js', ...(p.js || [])], U = c.CONFIG.url, og = U ? U + '/og.png' : 'og.png', cache = !c.CONFIG.lancement || p.prive || p.fichier === '404.html', canon = U ? `\n<link rel="canonical" href="${U}/${p.fichier === 'index.html' ? '' : p.fichier}">` : '';
   return `<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(p.titre)}</title>
+<title>${esc(p.titre)}</title>${canon}
 <meta name="description" content="${esc(p.desc)}">
-<meta name="robots" content="noindex">
-<meta property="og:type" content="${p.article ? 'article' : 'website'}">
+${cache ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og:type" content="${p.article ? 'article' : 'website'}">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Livret d’Accueil Express">
 <meta property="og:title" content="${esc(p.og || p.titre)}">

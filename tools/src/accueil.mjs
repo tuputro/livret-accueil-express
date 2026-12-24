@@ -1,6 +1,6 @@
 import { faqHtml, faqLd } from './gabarit.mjs';
 export default c => {
-  const { STYLES, DATA, ico, pages: P, scene } = c, img = (n, alt, x = '', tard) => `<img ${tard ? 'data-' : ''}src="assets/p/${n}.svg" width="595" height="842" alt="${alt}"${x}>`;
+  const { STYLES, DATA, ico, pages: P, scene } = c, img = (n, alt, x = '', tard) => `<img ${tard ? `src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 595 842'/%3E" data-` : ''}src="assets/p/${n}.svg" width="595" height="842" alt="${alt}"${x}>`;
   /* le livre de l'accueil : vraies pages de l'exemple, six feuilles recto verso */
   const feuilles = [[1, P.Bienvenue], [P.Arriver, P['Le wifi']], [P['Le wifi'] + 1, P['La vie sur place']], [P['Le tri des déchets'], P['Sécurité']], [P['En cas d’urgence'], P.Partir], [P.Inventaire, c.nbPages]];
   const livre = `<div class="livre-zone"><div class="livre" data-livre>${feuilles.map(([a, b], i) => `<div class="feuille" style="--i:${i}"><div class="face recto">${i ? img(a, '', '', i > 1) : img(a, 'Couverture d’un livret : La Maison des Embruns, un phare au bord de la mer')}</div><div class="face verso">${img(b, '', '', i > 0)}</div></div>`).join('')}<svg class="rond" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M52 4C22 2 3 14 4 31c1 17 24 26 50 25 26-1 44-12 43-28C96 13 76 3 44 6"/></svg></div></div>`;
