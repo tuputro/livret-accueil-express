@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fabrique glyphes.js : contours des polices de titre (licence OFL) pour les dessiner dans les PDF.
+"""Fabrique glyphes/<style>.js : contours des polices de titre (licence OFL) pour les dessiner dans les PDF.
    Usage : python3 tools/glyphes.py <dossier node_modules contenant les paquets @fontsource>"""
 import sys, json, os
 from fontTools.ttLib import TTFont
@@ -43,5 +43,7 @@ with sync_playwright() as pw:
         out[sid] = {'cap': round(getattr(f['OS/2'], 'sCapHeight', 700) * k) or 700, 'g': g, 'k': K}
         print(sid, len(g), 'glyphes', sum(len(m) for m in kern.values()), 'paires')
     b.close()
-s = '/* Fabriqué par tools/glyphes.py : contours de polices OFL (Lilita One, Josefin Sans, Limelight, Sansita, Carter One, Jost) */\nwindow.GLYPHES=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
-open(os.path.join(os.path.dirname(__file__), '..', 'glyphes.js'), 'w').write(s); print(len(s) // 1024, 'Ko')
+d = os.path.join(os.path.dirname(__file__), '..', 'glyphes'); os.makedirs(d, exist_ok=True)
+for k, v in out.items():
+    s = '/* contours de police sous licence OFL, fabriqués par tools/glyphes.py */\n(window.GLYPHES=window.GLYPHES||{}).' + k + '=' + json.dumps(v, ensure_ascii=False, separators=(',', ':')) + ';\n'
+    open(os.path.join(d, k + '.js'), 'w').write(s); print(k, len(s) // 1024, 'Ko')

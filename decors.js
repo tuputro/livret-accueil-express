@@ -39,12 +39,13 @@
   const facette = (pts, c, c2) => [poly(...pts), c, c2];
   /* titres de couverture : lignes ajustées, renvoie le bas du bloc */
   const bloc = (doc, st, s, x, y, max, z0, z1, nb, o = {}) => { const r = D.ajuste(doc, st, s, max, z0, z1, nb), lh = r.z * (o.lh || 1.02); r.lignes.forEach((l, i) => D.titre(doc, st, l, x, y + r.z * .78 + i * lh, r.z, o)); return { bas: y + r.lignes.length * lh, z: r.z, n: r.lignes.length }; };
-  const cadrePhoto = (doc, ph, x, y, w, h) => { const k = Math.max(w / ph.w, h / ph.h), a = ph.w * k, b = ph.h * k; doc.image(ph.src, x + (w - a) / 2, y + (h - b) / 2, a, b); };
+  /* la photo arrive déjà recadrée au format du style (voir « ratio ») : le moteur PDF ne sait pas découper une image */
+  const cadrePhoto = (doc, ph, x, y, w, h) => doc.image(ph.src, x, y, w, h);
   const Z = (doc, formes) => D.pose(doc, formes, 0, 0, doc.p.w / W);
 
   /* ============================================================ MER */
   const mer = {
-    id: 'mer', nom: 'Grand large', phrase: 'Phare, voiles et houle. Pour le bord de mer et les îles.', police: '"Lilita One"', pol: 'mer', cadre: 'mer',
+    id: 'mer', ratio: 1, nom: 'Grand large', phrase: 'Phare, voiles et houle. Pour le bord de mer et les îles.', police: '"Lilita One"', pol: 'mer', cadre: 'mer',
     palettes: [
       { nom: 'Atlantique', a: '#0E4C7A', b: '#2F8FC4', c: '#F2553D', ciel: '#BFE6F7', astre: '#FFC23C', papier: '#EAF6FC' },
       { nom: 'Lagon', a: '#0B5D63', b: '#25A5A0', c: '#FF7A45', ciel: '#C9F0EA', astre: '#FFD04A', papier: '#E8F8F5' },
@@ -85,7 +86,7 @@
 
   /* ============================================================ MONTAGNE */
   const montagne = {
-    id: 'montagne', nom: 'Refuge', phrase: 'Sommets à facettes, sapins et chalet. Pour l’alpage et les stations.', police: '"Josefin Sans"', pol: 'montagne', cadre: 'montagne',
+    id: 'montagne', ratio: 595 / 420, nom: 'Refuge', phrase: 'Sommets à facettes, sapins et chalet. Pour l’alpage et les stations.', police: '"Josefin Sans"', pol: 'montagne', cadre: 'montagne',
     palettes: [
       { nom: 'Premières neiges', a: '#15414B', b: '#4E8A97', c: '#D8432F', ciel: '#CFE6EC', astre: '#F7B25C', papier: '#EDF5F6' },
       { nom: 'Aube rose', a: '#3A2A55', b: '#8A6FA8', c: '#E0533F', ciel: '#F7C9BE', astre: '#FFF0D8', papier: '#F6F1F8' },
@@ -127,7 +128,7 @@
 
   /* ============================================================ VILLE */
   const ville = {
-    id: 'ville', nom: 'Faubourg', phrase: 'Façade, garde-corps et plaque émaillée. Pour les appartements en ville.', police: '"Limelight"', pol: 'ville', cadre: 'ville',
+    id: 'ville', ratio: 331 / 300, nom: 'Faubourg', phrase: 'Façade, garde-corps et plaque émaillée. Pour les appartements en ville.', police: '"Limelight"', pol: 'ville', cadre: 'ville',
     palettes: [
       { nom: 'Plaque bleue', a: '#1B3C8C', b: '#1E6B4F', c: '#E4572E', ciel: '#7FA8D6', astre: '#FFDD7A', papier: '#EEF2FA', mur: '#E3E6EA' },
       { nom: 'Porte verte', a: '#14553F', b: '#9C2F3B', c: '#D9882B', ciel: '#A8CBD8', astre: '#FFE08A', papier: '#EDF5F1', mur: '#E8E9E4' },
@@ -166,7 +167,7 @@
 
   /* ============================================================ CAMPAGNE */
   const campagne = {
-    id: 'campagne', nom: 'Grand pré', phrase: 'Collines, ferme et tournesols. Pour les gîtes et chambres d’hôtes.', police: '"Sansita"', pol: 'campagne', cadre: 'campagne',
+    id: 'campagne', ratio: 463 / 386, nom: 'Grand pré', phrase: 'Collines, ferme et tournesols. Pour les gîtes et chambres d’hôtes.', police: '"Sansita"', pol: 'campagne', cadre: 'campagne',
     palettes: [
       { nom: 'Juillet', a: '#2E5E3A', b: '#8DB84A', c: '#D9512C', ciel: '#BFE3EE', astre: '#F7BE2E', papier: '#F1F7E8' },
       { nom: 'Lavande', a: '#4B3B78', b: '#8E7CC3', c: '#E07A2F', ciel: '#DCE9F5', astre: '#F6C445', papier: '#F3F0FA' },
@@ -193,20 +194,19 @@
       if (c.photo) {
         const x = 66, y = 288, w = 463, h = 386; doc.rect(0, 0, doc.p.w, doc.p.h, { fill: p.ciel }); Z(doc, [...O.nuage(-20, 250, 1.4, mix(p.ciel, '#ffffff', .7)), ...O.nuage(480, 262, 1.4, mix(p.ciel, '#ffffff', .7)), [courbe([[-20, 660], [140, 600], [330, 640], [480, 590], [620, 640]], [620, H, -20, H]), p.b]]);
         const f = [[rect(x - 18, y - 18, w + 36, h + 36), '#ffffff']]; const nb = 20, nh = 17; for (let i = 0; i <= nb; i++) for (const yy of [y - 18, y + h + 18]) f.push([circ(x - 18 + i * (w + 36) / nb, yy, 6.6), yy < 400 ? p.ciel : p.b]); for (let i = 0; i <= nh; i++) for (const xx of [x - 18, x + w + 18]) { const yy = y - 18 + i * (h + 36) / nh; f.push([circ(xx, yy, 6.6), yy < 618 ? p.ciel : p.b]); }
-        Z(doc, f); cadrePhoto(doc, { src: c.photo.src, w: c.photo.w, h: c.photo.h }, x * k, y * k, w * k, h * k); const m = '#ffffff', sur = Math.max(0, (Math.max(w / c.photo.w, h / c.photo.h) * c.photo.w - w) / 2), surh = Math.max(0, (Math.max(w / c.photo.w, h / c.photo.h) * c.photo.h - h) / 2);
-        if (sur > 0 || surh > 0) { Z(doc, [[rect(0, y - surh - 1, W, H) , null]]); }
-        c.apres = () => {}; Z(doc, [...O.tournesol(58, 726, 1.05, p.astre, '#5a3418', p.a), ...O.tournesol(122, 768, .85, p.astre, '#5a3418', p.a), ...O.tournesol(540, 742, 1.1, p.astre, '#5a3418', p.a), ...O.tournesol(478, 786, .8, p.astre, '#5a3418', p.a)]);
+        Z(doc, f); cadrePhoto(doc, c.photo, x * k, y * k, w * k, h * k);
+        Z(doc, [...O.tournesol(58, 726, 1.05, p.astre, '#5a3418', p.a), ...O.tournesol(122, 768, .85, p.astre, '#5a3418', p.a), ...O.tournesol(540, 742, 1.1, p.astre, '#5a3418', p.a), ...O.tournesol(478, 786, .8, p.astre, '#5a3418', p.a)]);
       } else Z(doc, this.decor(p));
       D.titre(doc, 'campagne', c.T.livret, 50 * k, 76 * k, 20 * k, { color: D.lisible(p.c, p.ciel, 3.2) });
       const t = bloc(doc, 'campagne', c.nom, 49 * k, 90 * k, 500 * k, 78 * k, 32 * k, 2, { color: n, lh: .96 }); if (c.lieu) doc.block(c.lieu, 50 * k, t.bas + 8 * k, 490 * k, { size: 15 * k, bold: true, color: n });
     },
-    bandeau(doc, p, haut) { const k = doc.p.w / W; if (haut) D.pose(doc, [[courbe([[-10, 10], [90, 18], [200, 9], [330, 20], [450, 10], [605, 18]], [605, 0, -10, 0]), p.b], [courbe([[-10, 6], [120, 11], [280, 4], [420, 12], [605, 5]], [605, 0, -10, 0]), p.a]], 0, 0, k); else { const f = [[courbe([[-10, 14], [120, 6], [280, 15], [430, 5], [605, 13]], [605, 40, -10, 40]), p.b], [courbe([[-10, 21], [160, 14], [330, 22], [605, 15]], [605, 40, -10, 40]), p.a]]; for (const x of [36, 48, 58]) f.unshift(...O.peuplier(x, 13, .22, p.a, mix(p.a, '#000000', .2))); f.unshift(...O.maison(84, 11, .2, '#ffffff', p.c, p.a, p.a, p.astre, p.a)); D.pose(doc, f, 0, doc.p.h - 28 * k, k); } },
+    bandeau(doc, p, haut, nu) { const k = doc.p.w / W; if (haut) D.pose(doc, [[courbe([[-10, 10], [90, 18], [200, 9], [330, 20], [450, 10], [605, 18]], [605, 0, -10, 0]), p.b], [courbe([[-10, 6], [120, 11], [280, 4], [420, 12], [605, 5]], [605, 0, -10, 0]), p.a]], 0, 0, k); else { const f = [[courbe([[-10, 14], [120, 6], [280, 15], [430, 5], [605, 9]], [605, 40, -10, 40]), p.b], [courbe([[-10, 17], [160, 10], [330, 14], [605, 11]], [605, 40, -10, 40]), p.a]]; if (!nu) for (const x of [36, 48, 58]) f.unshift(...O.peuplier(x, 13, .22, p.a, mix(p.a, '#000000', .2))); if (!nu) f.unshift(...O.maison(84, 11, .2, '#ffffff', p.c, p.a, p.a, p.astre, p.a)); D.pose(doc, f, 0, doc.p.h - 28 * k, k); } },
     tete(doc, p, titre, ic, x, y, w, z) { const r = z * .98, f = []; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; f.push([circ(x + r + Math.cos(a) * r * .8, y + r + Math.sin(a) * r * .8, r * .3), p.astre]); } D.pose(doc, f); doc.circle(x + r, y + r, r * .8, { fill: p.a }); D.icone(doc, ic, x + r * .5, y + r * .5, r, '#ffffff', 1.9); bloc(doc, 'campagne', titre, x + r * 2 + 12, y + r - z * .52, w - r * 2 - 12, z * 1.04, z * .6, 1, { color: p.a }); D.pose(doc, [[`M0 2Q30 -3 62 1T120 0`.replace('T120 0', 'Q92 5 120 0'), null, p.b, 3]], x + r * 2 + 13, y + r + z * .54); return r * 2 + 2; }
   };
 
   /* ============================================================ MIDI */
   const midi = {
-    id: 'midi', nom: 'Plein sud', phrase: 'Arche, citrons et carreaux de ciment. Pour le Midi, la Corse, le Pays basque.', police: '"Carter One"', pol: 'midi', cadre: 'sud',
+    id: 'midi', ratio: 359 / 452, nom: 'Plein sud', phrase: 'Arche, citrons et carreaux de ciment. Pour le Midi, la Corse, le Pays basque.', police: '"Carter One"', pol: 'midi', cadre: 'sud',
     palettes: [
       { nom: 'Faïence', a: '#1F4E9E', b: '#5E8C4A', c: '#F2B31B', ciel: '#A9DBF0', astre: '#FFCF3F', papier: '#EDF3FC', mur: '#FFFFFF' },
       { nom: 'Bougainvillier', a: '#A3195B', b: '#3F7F6B', c: '#F59A23', ciel: '#BFE4EE', astre: '#FFD255', papier: '#FCEFF5', mur: '#FFF7FB' },
@@ -239,21 +239,25 @@
 
   /* ============================================================ NEUTRE */
   const neutre = {
-    id: 'neutre', nom: 'Page blanche', phrase: 'Une initiale, une clé, beaucoup d’air. S’accorde avec tous les intérieurs.', police: '"Jost"', pol: 'neutre', cadre: '',
+    id: 'neutre', ratio: 595 / 552, nom: 'Page blanche', phrase: 'Une initiale, une clé, beaucoup d’air. S’accorde avec tous les intérieurs.', police: '"Jost"', pol: 'neutre', cadre: '',
     palettes: [
       { nom: 'Sauge', a: '#2F4A41', b: '#A9BFB2', c: '#E27D60', ciel: '#DCE7E0', astre: '#F2C879', papier: '#F1F5F2' },
       { nom: 'Encre', a: '#20242C', b: '#9AA3B2', c: '#3B6CF4', ciel: '#E4E8EE', astre: '#C9D3E6', papier: '#F2F4F7' },
       { nom: 'Argile', a: '#5A3A2E', b: '#C9A08B', c: '#2F7F79', ciel: '#F0DFD6', astre: '#E9C46A', papier: '#F8F2EE' },
       { nom: 'Bleu lin', a: '#27456B', b: '#A6BFDA', c: '#D9654B', ciel: '#DFE9F4', astre: '#F3D48B', papier: '#F0F5FA' }],
-    decor(p) {
-      const n = p.a, f = [[rect(0, 0, W, H), '#ffffff'], [rect(0, 0, W, 552), p.ciel], [rect(0, 552, 595, 6), p.c]];
-      f.push([circ(420, 196, 76), null, n, 13], [circ(420, 196, 46), null, n, 3], [rect(412, 272, 16, 226), n], [rect(428, 430, 46, 14), n], [rect(428, 462, 34, 14), n], [rect(460, 416, 14, 28), n], [rr(404, 276, 32, 10, 4), n], [rr(404, 292, 32, 6, 3), n]);
+    fond: p => [[rect(0, 0, W, H), '#ffffff'], [rect(0, 0, W, 552), p.ciel], [rect(0, 552, 595, 6), p.c]],
+    cle(p) {
+      const n = p.a, x = 452, f = [];
+      f.push([circ(x, 150, 70) + D.circInv(x, 150, 46), n], [circ(x, 150, 58), null, mix(n, '#ffffff', .35), 1.6], [rect(x - 9, 214, 18, 226), n], [rect(x - 9, 214, 6, 226), mix(n, '#ffffff', .22)], [rr(x - 18, 218, 36, 11, 3), n], [rr(x - 15, 234, 30, 7, 3), n]);
+      f.push([poly(x + 9, 372, x + 58, 372, x + 58, 390, x + 46, 390, x + 46, 402, x + 58, 402, x + 58, 428, x + 9, 428), n]);
+      f.push([`M${x - 58} 158C${x - 96} 190 ${x - 104} 214 ${x - 100} 244`, null, p.c, 3], [poly(x - 100, 238, x - 74, 262, x - 74, 372, x - 128, 372, x - 128, 262), p.c], [circ(x - 101, 262, 6), p.ciel], [ligne(x - 116, 300, x - 86, 300), null, '#ffffff', 3], [ligne(x - 116, 314, x - 86, 314), null, '#ffffff', 3], [ligne(x - 116, 328, x - 98, 328), null, '#ffffff', 3]);
       return f;
     },
+    decor(p) { return [...this.fond(p), ...this.cle(p)]; },
     couverture(doc, c) {
       const p = c.p, k = doc.p.w / W;
       if (c.photo) { cadrePhoto(doc, c.photo, 0, 0, W * k, 552 * k); Z(doc, [[rect(0, 552, W, H - 552), '#ffffff'], [rect(0, 552, W, 6), p.c]]); }
-      else { Z(doc, this.decor(p)); const i = (String(c.nom).replace(/^(l[ae]s?|l['’]|the|un|une)\s*/i, '')[0] || 'L').toUpperCase(); D.titre(doc, 'neutre', i, 34 * k, 500 * k, 560 * k, { color: '#ffffff' }); D.titre(doc, 'neutre', i, 34 * k, 500 * k, 560 * k, { color: mix(p.ciel, '#ffffff', .62) }); }
+      else { Z(doc, this.fond(p)); const i = (String(c.nom).replace(/^(l[ae]s?|l['’]|the|un|une|gîte|villa|chalet|studio)\s*/i, '').replace(/[^0-9A-Za-zÀ-ÿ]/g, '')[0] || 'L').toUpperCase(), z = Math.min(560, 340 / (D.larg(doc, 'neutre', i, 1000) / 1000)); D.titre(doc, 'neutre', i, 30 * k, 506 * k, z * k, { color: mix(p.ciel, '#ffffff', .62) }); Z(doc, this.cle(p)); }
       const t = bloc(doc, 'neutre', c.nom, 48 * k, 590 * k, 490 * k, 60 * k, 26 * k, 2, { color: p.a, lh: 1.04 }); D.titre(doc, 'neutre', c.T.livret, 49 * k, 782 * k, 17 * k, { color: D.lisible(p.c) }); if (c.lieu) doc.block(c.lieu, 49 * k, t.bas + 4 * k, 490 * k, { size: 13.5 * k, color: p.a });
     },
     bandeau(doc, p, haut) { const k = doc.p.w / W; if (haut) { doc.rect(0, 0, doc.p.w, 5 * k, { fill: p.c }); } else doc.line(49 * k, doc.p.h - 40 * k, doc.p.w - 49 * k, doc.p.h - 40 * k, { color: p.a, lw: .7 }); },
