@@ -40,3 +40,4 @@ h2{font-size:clamp(2.1rem,1.4rem + 3vw,3.7rem)}h3{font-size:clamp(1.35rem,1.2rem
 .k-sheet{border-radius:2px}
 .bloc-404{min-height:62vh;display:grid;align-content:center}
 @media print{.tete,.pied,.cote,.page-tete .deco,.toits,.rendu .actions{display:none!important}}
+.liste-guides{list-style:none;margin:0;padding:0;border-top:4px solid var(--pin)}.liste-guides li{border-bottom:2px solid var(--k-line)}.liste-guides a{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:.4rem 3rem;padding:1.7rem 0;color:var(--encre);text-decoration:none;transition:padding .4s var(--k-ease)}.liste-guides a:hover{padding-left:1rem}.liste-guides h2{font-size:clamp(1.45rem,1.2rem + 1vw,2rem);transition:color .2s}.liste-guides a:hover h2{color:var(--corail)}.liste-guides p{margin:0;color:var(--gris)}@media(max-width:800px){.liste-guides a{grid-template-columns:minmax(0,1fr)}}

@@ -9,6 +9,7 @@ export async function onRequestGet({ request, env }) {
     const o = OFFRES[s.metadata?.offre];
     if (!o || s.metadata.site !== MARQUE) return json({ ok: false, message: 'Ce paiement ne concerne pas ce site.' }, 404);
     if (s.payment_status !== 'paid' && s.payment_status !== 'no_payment_required') return json({ ok: false, message: 'Le paiement n’est pas terminé.' }, 402);
+    if (s.payment_intent?.metadata?.renonciation) return json({ ok: false, message: 'Vous avez renoncé à cet achat : le remboursement est en cours ou terminé.' }, 410);
     if (s.payment_intent?.latest_charge?.refunded) return json({ ok: false, message: 'Ce paiement a été remboursé.' }, 410);
     const expire = s.created * 1000 + (o.jours || 365) * 864e5; if (expire < Date.now()) return json({ ok: false, message: 'La période de modification est terminée.' }, 410);
     return json({ ok: true, offre: s.metadata.offre, inclut: o.inclut || [], expire });
