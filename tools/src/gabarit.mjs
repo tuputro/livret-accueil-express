@@ -31,7 +31,7 @@ ${cache ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og:typ
 <meta name="theme-color" content="#BDE4F5">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/sansita-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-${css.map(f => `<link rel="stylesheet" href="${f}">`).join('\n')}
+<script src="kit/avant.js"></script>${css.map(f => `<link rel="stylesheet" href="${f}">`).join('\n')}
 ${(p.ld || []).map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
 <body${p.classe ? ` class="${p.classe}"` : ''}${p.prive ? ' data-prive' : ''}>
